@@ -4,8 +4,12 @@
 def mirror = "https://maven-central.storage-download.googleapis.com/maven2/"
 
 beforeSettings { settings ->
+    // Khai báo repo ở đây sẽ thay repo mặc định (Plugin Portal),
+    // nên phải liệt kê lại google() và gradlePluginPortal().
     settings.pluginManagement.repositories {
         maven { url = mirror }
+        google()
+        gradlePluginPortal()
     }
     settings.dependencyResolutionManagement.repositories {
         maven { url = mirror }
