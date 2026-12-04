@@ -1,4 +1,4 @@
-name: Build APK
+name: Build APK và AAB
 
 on:
   push:
@@ -11,6 +11,10 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      HAS_KEYSTORE: ${{ secrets.KEYSTORE_BASE64 != '' }}
+      BUILD_NAME: 0.1.${{ github.run_number }}
+      BUILD_NUMBER: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
 
@@ -28,9 +32,12 @@ jobs:
         run: |
           flutter create --platforms=android --org vn.thoithuoc --project-name thoi_thuoc .
           sed -i 's/android:label="[^"]*"/android:label="Thôi Thuốc"/' android/app/src/main/AndroidManifest.xml
+          python3 tool/patch_android_signing.py
 
-      - name: Cài thư viện
-        run: flutter pub get
+      - name: Cài thư viện và sinh icon
+        run: |
+          flutter pub get
+          dart run flutter_launcher_icons
 
       - name: Kiểm tra code
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
@@ -38,20 +45,45 @@ jobs:
       - name: Chạy test
         run: flutter test
 
-      - name: Build APK
+      - name: Giải mã khóa upload
+        if: env.HAS_KEYSTORE == 'true'
         run: |
-          flutter build apk --release
-          cp build/app/outputs/flutter-apk/app-release.apk thoi-thuoc-v0.1.${{ github.run_number }}.apk
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/upload-keystore.jks"
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/upload-keystore.jks" >> "$GITHUB_ENV"
+
+      - name: Build APK (cài thử) và AAB (nộp CH Play)
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          flutter build apk --release --build-name=$BUILD_NAME --build-number=$BUILD_NUMBER
+          cp build/app/outputs/flutter-apk/app-release.apk thoi-thuoc-v$BUILD_NAME.apk
+          if [ "$HAS_KEYSTORE" = "true" ]; then
+            flutter build appbundle --release --build-name=$BUILD_NAME --build-number=$BUILD_NUMBER
+            cp build/app/outputs/bundle/release/app-release.aab thoi-thuoc-v$BUILD_NAME.aab
+          else
+            echo "::warning::Chưa có GitHub Secret KEYSTORE_BASE64 nên không build AAB để nộp CH Play."
+          fi
+          AAPT2=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)aapt2
+          "$AAPT2" dump badging thoi-thuoc-v$BUILD_NAME.apk | grep -E "^package:|sdkVersion|targetSdkVersion|uses-permission" || true
 
       - uses: actions/upload-artifact@v4
         with:
-          name: thoi-thuoc-apk
-          path: thoi-thuoc-*.apk
+          name: thoi-thuoc-build
+          path: |
+            thoi-thuoc-*.apk
+            thoi-thuoc-*.aab
 
       - name: Đăng lên Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.${{ github.run_number }}
-          name: Thôi Thuốc v0.1.${{ github.run_number }}
-          body: Bản build tự động từ nhánh main. Tải file .apk bên dưới để cài lên điện thoại Android.
-          files: thoi-thuoc-*.apk
+          tag_name: v${{ env.BUILD_NAME }}
+          name: Thôi Thuốc v${{ env.BUILD_NAME }}
+          body: |
+            Bản build tự động từ nhánh main.
+            - File .apk: tải về để cài thử trên điện thoại Android.
+            - File .aab (nếu có): dùng để tải lên Google Play Console.
+          files: |
+            thoi-thuoc-*.apk
+            thoi-thuoc-*.aab
