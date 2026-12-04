@@ -196,7 +196,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
             const SizedBox(height: 12),
             Text(
-              'App miễn phí, không quảng cáo. Mọi dữ liệu chỉ nằm trên điện thoại của bạn.',
+              isWeb
+                  ? 'App miễn phí, không quảng cáo. Mọi dữ liệu chỉ nằm trong trình duyệt của bạn, không gửi đi đâu.'
+                  : 'App miễn phí, không quảng cáo. Mọi dữ liệu chỉ nằm trên điện thoại của bạn.',
               style: t.bodyLarge,
             ),
             const SizedBox(height: 12),

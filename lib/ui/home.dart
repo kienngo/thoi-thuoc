@@ -105,7 +105,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   leading: const Icon(Icons.celebration),
                   title: Text('Mốc $streakDays ngày! Báo tin cho ${store.companionName}?'),
                   trailing: const Icon(Icons.share),
-                  onTap: () => shareText(milestoneMessage(streakDays, store.moneySaved)),
+                  onTap: () => shareText(context, milestoneMessage(streakDays, store.moneySaved)),
                 ),
               ),
             ],

@@ -9,3 +9,4 @@ build/
 # Thư mục android được sinh tự động khi build (flutter create)
 /android/
 pubspec.lock
+/web/

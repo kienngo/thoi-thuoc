@@ -70,7 +70,7 @@ class _CompanionScreenState extends State<CompanionScreen> {
             ),
           ),
           FilledButton.icon(
-            onPressed: () => shareText(invite),
+            onPressed: () => shareText(context, invite),
             icon: const Icon(Icons.send),
             label: const Text('Gửi lời mời'),
           ),
@@ -85,7 +85,7 @@ class _CompanionScreenState extends State<CompanionScreen> {
             ),
           const SizedBox(height: 8),
           OutlinedButton.icon(
-            onPressed: () => shareText(tipsText),
+            onPressed: () => shareText(context, tipsText),
             icon: const Icon(Icons.send),
             label: const Text('Gửi gợi ý cho người đồng hành'),
           ),
@@ -98,7 +98,7 @@ class _CompanionScreenState extends State<CompanionScreen> {
               ),
             ),
             OutlinedButton.icon(
-              onPressed: () => shareText(milestoneMessage(days, store.moneySaved)),
+              onPressed: () => shareText(context, milestoneMessage(days, store.moneySaved)),
               icon: const Icon(Icons.share),
               label: const Text('Chia sẻ'),
             ),

@@ -28,6 +28,16 @@ class ThoiThuocApp extends StatelessWidget {
           useMaterial3: true,
           visualDensity: VisualDensity.standard,
         ),
+        // Trên màn hình rộng (bản web trên máy tính) giữ bố cục cỡ điện thoại.
+        builder: (context, child) => ColoredBox(
+          color: Theme.of(context).colorScheme.surfaceContainerLow,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: child,
+            ),
+          ),
+        ),
         home: const RootGate(),
       ),
     );

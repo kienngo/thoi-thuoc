@@ -497,7 +497,7 @@ class _CompanionView extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         FilledButton.icon(
-          onPressed: () => shareText(cravingMessage(name)),
+          onPressed: () => shareText(context, cravingMessage(name)),
           icon: const Icon(Icons.send),
           label: const Text('Gửi qua Zalo, Messenger, SMS…'),
         ),

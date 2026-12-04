@@ -1,11 +1,16 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../data/content.dart';
 
 Future<void> callHotline(BuildContext context) async {
-  final ok = await launchUrl(Uri(scheme: 'tel', path: hotlineNumber));
+  var ok = false;
+  try {
+    ok = await launchUrl(Uri(scheme: 'tel', path: hotlineNumber));
+  } catch (_) {}
   if (!ok && context.mounted) {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Không mở được trình gọi điện. Hãy gọi $hotlineDisplay.')),
@@ -14,9 +19,24 @@ Future<void> callHotline(BuildContext context) async {
 }
 
 /// Mở bảng chia sẻ của hệ điều hành (Zalo, Messenger, SMS...).
-Future<void> shareText(String text) async {
-  await Share.share(text);
+/// Trên trình duyệt không hỗ trợ chia sẻ thì chép tin nhắn vào bộ nhớ tạm.
+Future<void> shareText(BuildContext context, String text) async {
+  try {
+    await Share.share(text);
+    return;
+  } catch (e) {
+    debugPrint('Không mở được bảng chia sẻ: $e');
+  }
+  await Clipboard.setData(ClipboardData(text: text));
+  if (context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Đã chép tin nhắn. Hãy dán vào Zalo hoặc Messenger để gửi.')),
+    );
+  }
 }
+
+/// Đang chạy bản web.
+const bool isWeb = kIsWeb;
 
 String formatDuration(Duration d) {
   if (d.inDays >= 1) {

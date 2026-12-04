@@ -68,8 +68,12 @@ class HelpScreen extends StatelessWidget {
           ),
           const SectionTitle('Về Thôi Thuốc'),
           Text(
-            'Thôi Thuốc miễn phí, không quảng cáo và không thu thập dữ liệu. '
-            'Mọi thông tin bạn nhập chỉ được lưu trên điện thoại này.',
+            isWeb
+                ? 'Thôi Thuốc miễn phí, không quảng cáo và không thu thập dữ liệu. '
+                    'Bản web lưu mọi thông tin trong trình duyệt này. Nếu xóa dữ liệu trình duyệt '
+                    'hoặc dùng chế độ ẩn danh, dữ liệu sẽ mất.'
+                : 'Thôi Thuốc miễn phí, không quảng cáo và không thu thập dữ liệu. '
+                    'Mọi thông tin bạn nhập chỉ được lưu trên điện thoại này.',
             style: t.bodyMedium,
           ),
           const SizedBox(height: 8),
