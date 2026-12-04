@@ -1,0 +1,11 @@
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+.idea/
+*.iml
+.metadata
+# Thư mục android được sinh tự động khi build (flutter create)
+/android/
+pubspec.lock

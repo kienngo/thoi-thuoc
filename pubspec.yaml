@@ -1,0 +1,21 @@
+name: thoi_thuoc
+description: "Thôi Thuốc - người đồng hành cai thuốc lá miễn phí cho người Việt."
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  shared_preferences: ^2.3.0
+  url_launcher: ^6.3.0
+  share_plus: ^10.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
