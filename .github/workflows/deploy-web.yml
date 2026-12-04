@@ -27,7 +27,7 @@ jobs:
 
       - name: Tạo project web (chỉ sinh các file còn thiếu)
         run: |
-          flutter create --platforms=web --org vn.thoithuoc --project-name thoi_thuoc .
+          flutter create --platforms=web,android --org vn.thoithuoc --project-name thoi_thuoc .
           python3 tool/patch_web.py
 
       - name: Cài thư viện và sinh icon
