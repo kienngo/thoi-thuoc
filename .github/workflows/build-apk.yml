@@ -23,6 +23,19 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Dùng bản sao Maven Central và cache Gradle
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cp tool/gradle-mirror.gradle ~/.gradle/init.d/mirror.gradle
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('pubspec.yaml') }}
+          restore-keys: gradle-${{ runner.os }}-
+
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
