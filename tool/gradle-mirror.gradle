@@ -1,18 +1,13 @@
 // Init script cho Gradle trên CI: ưu tiên bản sao Maven Central của Google
 // vì repo.maven.apache.org hay trả 429/403 với máy build của GitHub.
+// Chỉ thêm vào phần settings (project Flutter mới dùng PREFER_SETTINGS).
 def mirror = "https://maven-central.storage-download.googleapis.com/maven2/"
 
 beforeSettings { settings ->
     settings.pluginManagement.repositories {
         maven { url = mirror }
     }
-}
-
-allprojects {
-    buildscript.repositories {
-        maven { url = mirror }
-    }
-    repositories {
+    settings.dependencyResolutionManagement.repositories {
         maven { url = mirror }
     }
 }
